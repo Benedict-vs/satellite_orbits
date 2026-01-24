@@ -200,9 +200,11 @@ def main():
         info_placeholder.info(
             f"**Satellite:** {selected_name}\n\n"
             f"**Current time (Europe/London):** {now_local}\n\n"
-            f"**Time used for calculations:** {time_mode_str} ({t0_utc_str})\n\n"
+            f"**Time used for calculations:** {time_mode_str} \
+                ({t0_utc_str})\n\n"
             f"**Subpoint (WGS84):** {lat_fmt}, {lon_fmt}\n\n"
-            f"**Vertikale Distanz zur Erdoberfläche (WGS84):** {altitude_km:,.1f} km",
+            f"**Vertikale Distanz zur Erdoberfläche (WGS84):** \
+                {altitude_km:,.1f} km",
             icon="ℹ️",
         )
 
@@ -228,7 +230,6 @@ def main():
 
     live_info_box()
     live_plot()
-    
 
 
 if __name__ == "__main__":
