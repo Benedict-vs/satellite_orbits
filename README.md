@@ -1,34 +1,81 @@
-# 3D Satellite Orbits
+# 3D Satellite Viewer (Streamlit)
 
-**Simple setup:**
+Interactive 3D visualization of satellites and their orbits around Earth. The app downloads Two-Line Element (TLE) / OMM data from CelesTrak, propagates satellite positions with Skyfield, and renders an Earth + orbit scene using Plotly.
 
-*All comands to be run from root folder*
+## Demo
 
-    pip install -r requirements.txt
-    streamlit run satellite_viewer/app.py
+Add a screenshot/GIF here (recommended):
 
+- `docs/screenshot.png`
 
-## Python files + explanation
+## Features
 
-### get_orbit.py
-reads satellite data from an online database
+- Browse satellites from CelesTrak by:
+  - **GROUP** (e.g., Starlink, OneWeb, GNSS, weather, stations, etc.)
+  - **CATNR** (NORAD catalog number)
+  - **INTDES** (international designator)
+  - **NAME**
+  - **SPECIAL**
+- Plot the satellite trajectory over a configurable **future time window** (up to 48 hours).
+- Switch between coordinate systems:
+  - **ECEF / Earth-fixed (ITRS)**
+  - **ECI / Earth-centered inertial (GCRS-like)**
+- Live “info box” displaying subpoint (WGS84) and altitude, plus a live-updating marker for current position.
 
-*possible bugs:*
-- return type of satellite_position()
+## Requirements
 
-### visualisation.py
-Uses plotly to render Earth, orbits and satellite positions.
+- Python **3.10+**
+- Dependencies: NumPy, Plotly, Skyfield, Streamlit, Pillow (for Earth texture loading)
 
-future versions:
-- (implemented) add Earth texture 
-- (implemented) hightlight current position
-- (implemented) make sure satellite position corresponds to earth texture
-- (implemented) add Earth rotation (updated every 60s)
-- add information box with satellite information (Name, etc.) - aka. legend
-- add area from which satellite is visible on earth
-- plot multiple satellites at once (different colors for each)
-- create map for specific location with satellite transition
+## Installation
 
-### app.py
-runs web gui (using streamlit) with various plot related options
+From the repo root:
 
+```bash
+python3 -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# Windows:
+# .venv\Scripts\activate
+
+pip install -r requirements.txt
+```
+
+## Run the app
+
+```bash
+streamlit run satellite_viewer/app.py
+```
+
+Then open the Streamlit URL shown in your terminal.
+
+## Data source & caching
+
+TLE/OMM data is fetched from CelesTrak’s GP endpoint (`gp.php`) and cached locally. By default, the file is refreshed when older than ~7 days.
+
+Downloaded/cached files are stored under:
+
+- `satellite_viewer/data/`
+
+## Project structure
+
+- `satellite_viewer/app.py`  
+  Streamlit UI: choose query type, satellite, time window, coordinate system, and display live info.
+
+- `satellite_viewer/get_orbit.py`  
+  Fetches and loads satellite orbital elements from CelesTrak and provides helpers to compute satellite position in ECEF (ITRS) and ECI (GCRS-like) frames.
+
+- `satellite_viewer/visualization.py`  
+  Plotly rendering utilities: Earth mesh (optionally textured), orbit trace, and current position marker.
+
+## Notes
+
+- The Earth texture is loaded from `satellite_viewer/bluemarble-2048.png` by default. If you change the texture, keep licensing/attribution in mind.
+- “Dev option: local_only” runs without downloading updated TLEs (uses local cached files only).
+
+## Roadmap
+
+- Show multiple satellites simultaneously (color-coded)
+- Add a legend / satellite metadata panel
+- Compute and visualize visibility footprint / ground track
+- Add a 2D map view for a user-selected ground location
