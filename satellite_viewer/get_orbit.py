@@ -95,11 +95,15 @@ def load_tles_from_celestrak(group: str = "GNSS",
 
 
 def satellite_ecef_position(sat: EarthSatellite, time) -> tuple[Any, Any, Any]:
-    """Return satellite position in an Earth-centered Earth-fixed frame (ECEF/ITRS).
+    """Return satellite position in an Earth-centered Earth-fixed frame \
+        (ECEF/ITRS).
 
-    Skyfield's `sat.at(time)` returns a geocentric position in the GCRS (ECI) frame.
-    Calling `.frame_xyz(itrs)` rotates that position into the ITRS frame, which is
-    Earth-fixed (it rotates with the Earth and is anchored to the Earth's crust).
+    Skyfield's `sat.at(time)` returns a geocentric position in the GCRS \
+        (ECI) frame.
+    Calling `.frame_xyz(itrs)` rotates that position into the ITRS frame, \
+        which is
+    Earth-fixed (it rotates with the Earth and is anchored to the Earth's \
+        crust).
 
     Parameters
     ----------
@@ -115,9 +119,11 @@ def satellite_ecef_position(sat: EarthSatellite, time) -> tuple[Any, Any, Any]:
 
     Notes
     -----
-    This result *does* depend on the provided `time`: both because the satellite
+    This result *does* depend on the provided `time`: both because the \
+        satellite
     moves along its orbit and because the GCRS→ITRS transformation includes the
-    Earth's rotation (and optionally polar motion if available in the Timescale).
+    Earth's rotation (and optionally polar motion if available in the \
+        Timescale).
     """
 
     geocentric = sat.at(time)
@@ -126,10 +132,13 @@ def satellite_ecef_position(sat: EarthSatellite, time) -> tuple[Any, Any, Any]:
 
 
 def satellite_eci_position(sat: EarthSatellite, time) -> tuple[Any, Any, Any]:
-    """Return satellite position in the Geocentric Celestial Reference System (GCRS).
+    """Return satellite position in the Geocentric Celestial Reference System \
+        (GCRS).
 
-    This is an Earth-centered inertial (ECI-like) frame that does not rotate with
-    the Earth. For Skyfield Earth satellites, `sat.at(time)` produces a geocentric
+    This is an Earth-centered inertial (ECI-like) frame that does not rotate \
+        with
+    the Earth. For Skyfield Earth satellites, `sat.at(time)` produces a \
+        geocentric
     GCRS position, and `.xyz.km` returns its Cartesian coordinates.
 
     Parameters
