@@ -176,8 +176,8 @@ def main():
     @st.fragment(run_every="1s")
     def live_info_box():
         # Display current local time (Europe/London)
-        now_local = datetime.now(ZoneInfo("Europe/London")).strftime("%H:%\
-                                                                     M:%S")
+        now_local = datetime.now(ZoneInfo("Europe/London")).strftime(
+            "%H:%M:%S")
 
         t0 = ts.now() if selected_time is None else selected_time
 

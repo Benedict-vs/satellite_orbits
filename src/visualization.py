@@ -93,7 +93,7 @@ def satellite_current(x, y, z, name, show_cur_pos=True, glow=True, mark_size=2,
                 x=[x], y=[y], z=[z],
                 mode='markers',
                 marker=dict(size=int(mark_size + 1),
-                            color="rgba(220,20,60,\0.20)"),
+                            color="rgba(220,20,60,0.20)"),
                 hoverinfo="skip",
                 showlegend=False,
                 name=f"{name} (glow)"
