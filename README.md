@@ -40,10 +40,16 @@ pip install -r requirements.txt
 ## Run the app
 
 ```bash
-streamlit run satellite_viewer/app.py
+./venv/bin/streamlit run src/app.py
 ```
 
 Then open the Streamlit URL shown in your terminal.
+
+## One-click launch on macOS
+
+Double-click:
+
+`Launch Satellite Viewer.command`
 
 ## Data source & caching
 
