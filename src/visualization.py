@@ -7,7 +7,7 @@ EARTH_RADIUS_KM = 6371.0
 
 
 def make_earth_surface(
-        texture_path: str = "./satellite_viewer/bluemarble-2048.png",
+        texture_path: str = "./data/bluemarble-2048.png",
         rotation_matrix: np.ndarray | None = None,
         ) -> go.Mesh3d:
 
@@ -83,7 +83,8 @@ def satellite_trace(x, y, z, name, show_path=True) -> go.Scatter3d:
     )
 
 
-def satellite_current(x, y, z, name, show_cur_pos=True, glow=True, mark_size=2, mark_color="crimson") -> list[go.Scatter3d]:
+def satellite_current(x, y, z, name, show_cur_pos=True, glow=True, mark_size=2,
+                      mark_color="crimson") -> list[go.Scatter3d]:
     traces: list[go.Scatter3d] = []
 
     if glow:
@@ -91,7 +92,8 @@ def satellite_current(x, y, z, name, show_cur_pos=True, glow=True, mark_size=2, 
             go.Scatter3d(
                 x=[x], y=[y], z=[z],
                 mode='markers',
-                marker=dict(size=int(mark_size + 1), color="rgba(220,20,60,0.20)"),
+                marker=dict(size=int(mark_size + 1),
+                            color="rgba(220,20,60,\0.20)"),
                 hoverinfo="skip",
                 showlegend=False,
                 name=f"{name} (glow)"
@@ -102,7 +104,9 @@ def satellite_current(x, y, z, name, show_cur_pos=True, glow=True, mark_size=2, 
         go.Scatter3d(
             x=[x], y=[y], z=[z],
             mode='markers',
-            marker=dict(size=mark_size, color=mark_color, line=dict(width=3, color="rgba(220,20,60,0.20)")),
+            marker=dict(size=mark_size,
+                        color=mark_color,
+                        line=dict(width=3, color="rgba(220,20,60,0.20)")),
             showlegend=False,
             name=f"{name} (current)"
         )
@@ -111,7 +115,9 @@ def satellite_current(x, y, z, name, show_cur_pos=True, glow=True, mark_size=2, 
     return traces
 
 
-def build_figure(earth_surface: go.Mesh3d, *arg: list[go.Scatter3d]) -> go.Figure:
+def build_figure(earth_surface: go.Mesh3d,
+                 *arg: list[go.Scatter3d]
+                 ) -> go.Figure:
     data = [earth_surface]
 
     for args in arg:

@@ -22,13 +22,14 @@ from visualization import (
     build_figure)
 
 
-load = Loader('./satellite_viewer/data')
+load = Loader('./data')
 ts = load.timescale()
 
 
 @st.cache_resource
 def get_satellites(group="GNSS", query="GROUP", local_only: bool = False):
-    sats_list = load_tles_from_celestrak(group=group, QUERY=query, local_only=local_only)
+    sats_list = load_tles_from_celestrak(group=group, QUERY=query,
+                                         local_only=local_only)
     return {sat.name: sat for sat in sats_list}
 
 
@@ -175,7 +176,8 @@ def main():
     @st.fragment(run_every="1s")
     def live_info_box():
         # Display current local time (Europe/London)
-        now_local = datetime.now(ZoneInfo("Europe/London")).strftime("%H:%M:%S")
+        now_local = datetime.now(ZoneInfo("Europe/London")).strftime("%H:%\
+                                                                     M:%S")
 
         t0 = ts.now() if selected_time is None else selected_time
 
@@ -203,7 +205,7 @@ def main():
             f"**Time used for calculations:** {time_mode_str} \
                 ({t0_utc_str})\n\n"
             f"**Subpoint (WGS84):** {lat_fmt}, {lon_fmt}\n\n"
-            f"**Vertikale Distanz zur Erdoberfläche (WGS84):** \
+            f"**Vertical Distance to Earths surface (WGS84):** \
                 {altitude_km:,.1f} km",
             icon="ℹ️",
         )

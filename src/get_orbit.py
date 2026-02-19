@@ -4,7 +4,7 @@ import csv
 
 from typing import Any
 
-load = Loader('satellite_viewer/data')
+load = Loader('src/data/sats')
 
 
 def load_tles_from_file(path) -> dict[Any, Any]:
