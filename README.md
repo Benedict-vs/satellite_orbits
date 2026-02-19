@@ -33,10 +33,12 @@ From the repo root:
 
 ```bash
 python3 -m venv .venv
+
 # macOS/Linux:
 source .venv/bin/activate
+
 # Windows:
-# .venv\Scripts\activate
+.venv\Scripts\activate
 
 pip install -r requirements.txt
 ```
@@ -55,22 +57,25 @@ TLE/OMM data is fetched from CelesTrak’s GP endpoint (`gp.php`) and cached loc
 
 Downloaded/cached files are stored under:
 
-- `satellite_viewer/data/`
+- `/data/sats`
 
 ## Project structure
 
-- `satellite_viewer/app.py`  
+- `src/app.py`  
   Streamlit UI: choose query type, satellite, time window, coordinate system, and display live info.
 
-- `satellite_viewer/get_orbit.py`  
+- `src/get_orbit.py`  
   Fetches and loads satellite orbital elements from CelesTrak and provides helpers to compute satellite position in ECEF (ITRS) and ECI (GCRS-like) frames.
 
-- `satellite_viewer/visualization.py`  
+- `src/visualization.py`  
   Plotly rendering utilities: Earth mesh (optionally textured), orbit trace, and current position marker.
+
+- `data/`  
+  Used to store satellite data and earth texture
 
 ## Notes
 
-- The Earth texture is loaded from `satellite_viewer/bluemarble-2048.png` by default. If you change the texture, keep licensing/attribution in mind.
+- The Earth texture is loaded from `data/bluemarble-2048.png` by default. If you change the texture, keep licensing/attribution in mind.
 - “Dev option: local_only” runs without downloading updated TLEs (uses local cached files only).
 
 ## Roadmap
