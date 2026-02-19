@@ -2,12 +2,6 @@
 
 Interactive 3D visualization of satellites and their orbits around Earth. The app downloads Two-Line Element (TLE) / OMM data from CelesTrak, propagates satellite positions with Skyfield, and renders an Earth + orbit scene using Plotly.
 
-## Demo
-
-Add a screenshot/GIF here (recommended):
-
-- `docs/screenshot.png`
-
 ## Features
 
 - Browse satellites from CelesTrak by:
