@@ -144,9 +144,6 @@ def main():
 
     sat = sats[selected_name]
 
-    # Live info box (updates every second)
-    info_placeholder = st.empty()
-
     t_orbit = st.slider(
         "Future orbit time window in minutes (max. 48 hours)",
         0,
@@ -177,18 +174,25 @@ def main():
                                  "Earth centered (ECI)"]
                                 )
 
-    if coord_system == "Earth centered (ECI)":
-        x, y, z = satellite_eci_position(sat, times)
-        earth_surface = make_earth_surface(
-            rotation_matrix=itrs.rotation_at(times[0]))
-    else:
-        x, y, z = satellite_ecef_position(sat, times)
-        earth_surface = make_earth_surface()
+    # Live info box (updates every second)
+    info_placeholder = st.empty()
 
-    chart_placeholder = st.empty()
+    with st.spinner(
+            "Calculating satellite position and rendering visuals...",
+            show_time=True
+    ):
+        if coord_system == "Earth centered (ECI)":
+            x, y, z = satellite_eci_position(sat, times)
+            earth_surface = make_earth_surface(
+                rotation_matrix=itrs.rotation_at(times[0]))
+        else:
+            x, y, z = satellite_ecef_position(sat, times)
+            earth_surface = make_earth_surface()
 
-    # Get 3d Scatter plot of satellite trace
-    sat_tr = [satellite_trace(x, y, z, selected_name)]
+        chart_placeholder = st.empty()
+
+        # Get 3d Scatter plot of satellite trace
+        sat_tr = [satellite_trace(x, y, z, selected_name)]
 
     @st.fragment(run_every="1s")
     def live_info_box():
