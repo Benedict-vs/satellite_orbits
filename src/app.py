@@ -21,6 +21,19 @@ from visualization import (
     satellite_current,
     build_figure)
 
+# TO DO:
+# - create sidebar and move configuration there
+# - only create visualization if run button is pressed
+# run = st.sidebar.button(
+#    "Run analysis", type="primary",
+# )
+# if run: ...
+#
+# - Make code nicer:
+#   i.e. save long lists as variables
+#          remove def main and if __name__ == "__main__" ?
+#
+#
 
 load = Loader('./data')
 ts = load.timescale()
@@ -45,7 +58,7 @@ def main():
                                                   "SPECIAL"
                                                   ])
     if query == "GROUP":
-        group = st.selectbox("CelesTrak group/value", ["last-30-days",
+        group = st.selectbox("CelesTrak group/value", ["last-30-days",  # to do: reorder by interest
                                                        "stations",
                                                        "visual",
                                                        "active",
@@ -118,10 +131,14 @@ def main():
                                                           "GPZ-PLUS",
                                                           "DECAYING"])
     else:
-        group = "temp"
+        group = "temp"  # to do: ?
 
-    sats = get_satellites(group=group, query=query, local_only=local_only)
-    sat_names = sorted(sats.keys())
+    with st.spinner(
+            "Downloading and updating Satellite list...",
+            show_time=True
+    ):
+        sats = get_satellites(group=group, query=query, local_only=local_only)
+        sat_names = sorted(sats.keys())
 
     selected_name = st.selectbox("Select a satellite", sat_names)
 
