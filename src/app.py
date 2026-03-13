@@ -135,7 +135,6 @@ def main():
 
     with st.spinner(
             "Downloading and updating Satellite list...",
-            show_time=True
     ):
         sats = get_satellites(group=group, query=query, local_only=local_only)
         sat_names = sorted(sats.keys())
@@ -176,23 +175,6 @@ def main():
 
     # Live info box (updates every second)
     info_placeholder = st.empty()
-
-    with st.spinner(
-            "Calculating satellite position and rendering visuals...",
-            show_time=True
-    ):
-        if coord_system == "Earth centered (ECI)":
-            x, y, z = satellite_eci_position(sat, times)
-            earth_surface = make_earth_surface(
-                rotation_matrix=itrs.rotation_at(times[0]))
-        else:
-            x, y, z = satellite_ecef_position(sat, times)
-            earth_surface = make_earth_surface()
-
-        chart_placeholder = st.empty()
-
-        # Get 3d Scatter plot of satellite trace
-        sat_tr = [satellite_trace(x, y, z, selected_name)]
 
     @st.fragment(run_every="1s")
     def live_info_box():
@@ -251,8 +233,24 @@ def main():
             fig = build_figure(earth_surface, sat_tr)
         chart_placeholder.plotly_chart(fig, width="stretch")
 
-    live_info_box()
-    live_plot()
+    with st.spinner(
+            "Calculating satellite position and rendering visuals...",
+    ):
+        if coord_system == "Earth centered (ECI)":
+            x, y, z = satellite_eci_position(sat, times)
+            earth_surface = make_earth_surface(
+                rotation_matrix=itrs.rotation_at(times[0]))
+        else:
+            x, y, z = satellite_ecef_position(sat, times)
+            earth_surface = make_earth_surface()
+
+        chart_placeholder = st.empty()
+
+        # Get 3d Scatter plot of satellite trace
+        sat_tr = [satellite_trace(x, y, z, selected_name)]
+
+        live_plot()
+        live_info_box()
 
 
 if __name__ == "__main__":
