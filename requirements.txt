@@ -1,5 +1,5 @@
-numpy==2.4.1
-Pillow==12.1.0
+numpy==2.4.3
+Pillow==12.1.1
 plotly==6.5.0
 skyfield==1.53
 streamlit==1.52.2
