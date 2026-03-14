@@ -21,6 +21,29 @@ from visualization import (
     satellite_current,
     build_figure)
 
+QUERY_TYPE = ["GROUP", "CATNR", "INTDES", "NAME", "SPECIAL"]
+GROUP_OPTIONS = [
+    # Popular / well-known
+    "stations", "visual", "active", "starlink", "oneweb", "iridium-NEXT",
+    "globalstar", "orbcomm", "planet", "spire", "kuiper", "qianfan",
+    "hulianwang",
+    # Navigation
+    "gnss", "gps-ops", "glo-ops", "galileo", "beidou", "sbas", "nnss",
+    "musson",
+    # Weather & Earth observation
+    "weather", "noaa", "goes", "resource", "sarsat", "tdrss", "argos", "dmc",
+    # Communications
+    "intelsat", "ses", "eutelsat", "telesat", "geo", "gpz", "gpz-plus",
+    "x-comm", "other-comm",
+    # Science / misc
+    "science", "geodetic", "engineering", "education", "military", "radar",
+    "amateur", "satnogs", "cubesat", "analyst", "other",
+    # Debris
+    "cosmos-1408-debris", "fengyun-1c-debris", "iridium-33-debris",
+    "cosmos-2251-debris", "last-30-days",
+]
+SPECIAL_OPTIONS = ["GPZ", "GPZ-PLUS", "DECAYING"]
+
 # TO DO:
 # - create sidebar and move configuration there
 # - only create visualization if run button is pressed
@@ -37,112 +60,89 @@ load = Loader('./data')
 ts = load.timescale()
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def get_satellites(group="GNSS", query="GROUP", local_only: bool = False):
     sats_list = load_tles_from_celestrak(group=group, QUERY=query,
                                          local_only=local_only)
     return {sat.name: sat for sat in sats_list}
 
 
+# ── Page config ────────────────────────────────────────────────
+st.set_page_config(
+    page_title="3D Satellite Viewer",
+    layout="wide",
+)
 st.title("3D Satellite Viewer")
+st.caption(
+    "Live satellite position and orbit simulator."
+)
 
-local_only = st.checkbox("Dev option: local_only", value=False)
+# ── Sidebar: global settings ──────────────────────────────────
 
-query = st.selectbox("CelesTrak query type", ["GROUP",
-                                              "CATNR",
-                                              "INTDES",
-                                              "NAME",
-                                              "SPECIAL"
-                                              ])
+st.sidebar.header("Configuration")
+
+local_only = st.sidebar.checkbox(
+    label="Offline mode",  # uses only previously downloaded TLE data
+    value=False
+)
+
+query = st.sidebar.selectbox(
+    label="CelesTrak query type",
+    options=QUERY_TYPE
+)
+group = "stations"  # default so group is not unbound
+
 if query == "GROUP":
-    group = st.selectbox("CelesTrak group/value",
-                         ["last-30-days",  # to do: reorder by interest
-                          "stations",
-                          "visual",
-                          "active",
-                          "analyst",
-                          "cosmos-1408-debris",
-                          "fengyun-1c-debris",
-                          "iridium-33-debris",
-                          "cosmos-2251-debris",
-                          "weather",
-                          "noaa",
-                          "goes",
-                          "resource",
-                          "sarsat",
-                          "dmc",
-                          "tdrss",
-                          "argos",
-                          "planet",
-                          "spire",
-                          "geo",
-                          "gpz",
-                          "gpz-plus",
-                          "intelsat",
-                          "ses",
-                          "eutelsat",
-                          "telesat",
-                          "starlink",
-                          "oneweb",
-                          "qianfan",
-                          "hulianwang",
-                          "kuiper",
-                          "iridium-NEXT",
-                          "orbcomm",
-                          "globalstar",
-                          "amateur",
-                          "satnogs",
-                          "x-comm",
-                          "other-comm",
-                          "gnss",
-                          "gps-ops",
-                          "glo-ops",
-                          "galileo",
-                          "beidou",
-                          "sbas",
-                          "nnss",
-                          "musson",
-                          "science",
-                          "geodetic",
-                          "engineering",
-                          "education",
-                          "military",
-                          "radar",
-                          "cubesat",
-                          "other"
-                          ])
+    group = st.sidebar.selectbox(
+        label="CelesTrak group/value",
+        options=GROUP_OPTIONS
+    )
 elif query == "CATNR":
-    group = str(st.number_input("Catalogue Number (0 to 9 digits)",
-                                0,
-                                999999999,
-                                25544
-                                )
-                )
+    group = str(st.sidebar.number_input(
+        label="Catalogue Number (0 to 9 digits)",
+        min_value=0,
+        max_value=999999999,
+        value=25544
+        )
+    )
 elif query == "INTDES":
-    group = st.text_input("International Designator (yyyy-nnn)",
-                          "1998-067A"
-                          )
+    group = st.sidebar.text_input(
+        label="International Designator (yyyy-nnn)",
+        value="1998-067A"
+    )
 elif query == "NAME":
-    group = st.text_input("Satellite Name", "METEOSAT-10")
+    group = st.sidebar.text_input(
+        label="Satellite Name",
+        value="METEOSAT-10"
+    )
 elif query == "SPECIAL":
-    group = st.selectbox("Special satellite groups", ["GPZ",
-                                                      "GPZ-PLUS",
-                                                      "DECAYING"])
-else:
-    group = "temp"  # to do: ?
+    group = st.sidebar.selectbox(
+        label="Special satellite groups",
+        options=SPECIAL_OPTIONS
+        )
 
-with st.spinner(
-        "Downloading satellites...",
-):
-    sats = get_satellites(group=group, query=query, local_only=local_only)
-    sat_names = sorted(sats.keys())
+run_get_sat = st.sidebar.button(
+    label="Load satellites",
+    type="secondary"
+)
 
-selected_name = st.selectbox("Select a satellite", sat_names)
+if run_get_sat:
+    with st.sidebar:
+        with st.spinner(
+                "Downloading satellites...",
+        ):
+            sats = get_satellites(group=group, query=query, local_only=local_only)
+            sat_names = sorted(sats.keys())
 
-sat = sats[selected_name]
+    selected_name = st.sidebar.selectbox(
+        label="Select a satellite",
+        options=sat_names
+        )
+
+    sat = sats[selected_name]
 
 t_orbit = st.slider(
-    "Future orbit time window in minutes (max. 48 hours)",
+    "Orbit time window ",
     0,
     2*24*60) * 60  # multiply with 60 for seconds
 
@@ -234,21 +234,26 @@ def live_plot():
     chart_placeholder.plotly_chart(fig, width="stretch")
 
 
-with st.spinner(
-        "Calculating satellite position and rendering visuals...",
-):
-    if coord_system == "Earth centered (ECI)":
-        x, y, z = satellite_eci_position(sat, times)
-        earth_surface = make_earth_surface(
-            rotation_matrix=itrs.rotation_at(times[0]))
-    else:
-        x, y, z = satellite_ecef_position(sat, times)
-        earth_surface = make_earth_surface()
+run = st.button(
+    label="Start live simulation",
+    type="primary",
+)
+if run:
+    with st.spinner(
+            "Calculating satellite position and rendering visuals...",
+    ):
+        if coord_system == "Earth centered (ECI)":
+            x, y, z = satellite_eci_position(sat, times)
+            earth_surface = make_earth_surface(
+                rotation_matrix=itrs.rotation_at(times[0]))
+        else:
+            x, y, z = satellite_ecef_position(sat, times)
+            earth_surface = make_earth_surface()
 
-    chart_placeholder = st.empty()
+        chart_placeholder = st.empty()
 
-    # Get 3d Scatter plot of satellite trace
-    sat_tr = [satellite_trace(x, y, z, selected_name)]
+        # Get 3d Scatter plot of satellite trace
+        sat_tr = [satellite_trace(x, y, z, selected_name)]
 
-    live_plot()
-    live_info_box()
+        live_plot()
+        live_info_box()
