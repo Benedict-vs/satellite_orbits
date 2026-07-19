@@ -26,21 +26,16 @@ Interactive 3D visualization of satellites and their orbits around Earth. The ap
 From the repo root:
 
 ```bash
-python3 -m venv .venv
-
-# macOS/Linux:
-source .venv/bin/activate
-
-# Windows:
-.venv\Scripts\activate
-
-pip install -r requirements.txt
+uv sync        # creates .venv with pinned deps from uv.lock
 ```
+
+Without [uv](https://docs.astral.sh/uv/): create a venv and
+`pip install numpy pillow plotly skyfield streamlit`.
 
 ## Run the app
 
 ```bash
-./venv/bin/streamlit run src/app.py
+uv run streamlit run src/app.py
 ```
 
 Then open the Streamlit URL shown in your terminal.

@@ -3,10 +3,11 @@
 set -u
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
-VENV_DIR="$PROJECT_DIR/venv"
-PYTHON_BIN="$VENV_DIR/bin/python3"
-PIP_BIN="$VENV_DIR/bin/pip"
 PORT=8501
+
+# Finder launches .command files without the shell profile, so uv's usual
+# install locations are not on PATH yet.
+PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 
 pause_on_error() {
   echo
@@ -21,35 +22,23 @@ cd "$PROJECT_DIR" || {
   exit 1
 }
 
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "Error: python3 is not installed."
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Error: uv is not installed (https://docs.astral.sh/uv/)."
   pause_on_error
   exit 1
 fi
 
-if [ ! -x "$PYTHON_BIN" ]; then
-  echo "Creating virtual environment (venv)..."
-  python3 -m venv "$VENV_DIR" || {
-    echo "Error: failed to create virtual environment."
-    pause_on_error
-    exit 1
-  }
-fi
-
-if ! "$PYTHON_BIN" -c "import numpy, plotly, skyfield, streamlit; from PIL import Image" >/dev/null 2>&1; then
-  echo "Installing required packages..."
-  "$PIP_BIN" install --upgrade pip
-  "$PIP_BIN" install -r "$PROJECT_DIR/requirements.txt" || {
-    echo "Error: package installation failed."
-    pause_on_error
-    exit 1
-  }
-fi
+echo "Syncing environment (venv + deps from uv.lock)..."
+uv sync --quiet || {
+  echo "Error: environment sync failed."
+  pause_on_error
+  exit 1
+}
 
 echo "Starting app..."
 echo "A browser tab will open at http://localhost:$PORT"
 
-"$PYTHON_BIN" -m streamlit run "$PROJECT_DIR/src/app.py" \
+uv run streamlit run "$PROJECT_DIR/src/app.py" \
   --server.port "$PORT" \
   --server.headless true &
 
