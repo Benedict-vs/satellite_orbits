@@ -2,6 +2,10 @@
 
 Interactive 3D visualization of satellites and their orbits around Earth. The app downloads Two-Line Element (TLE) / OMM data from CelesTrak, propagates satellite positions with Skyfield, and renders an Earth + orbit scene using Plotly.
 
+![ISS trajectory over 24 hours around a textured Earth, in the Earth-fixed frame](media/hero_iss_24h.png)
+
+*24 hours of the ISS in the Earth-fixed frame: the Earth's rotation shifts each pass westward.*
+
 ## Features
 
 - Browse satellites from CelesTrak by:
@@ -15,6 +19,16 @@ Interactive 3D visualization of satellites and their orbits around Earth. The ap
   - **ECEF / Earth-fixed (ITRS)**
   - **ECI / Earth-centered inertial (GCRS-like)**
 - Live “info box” displaying subpoint (WGS84) and altitude, plus a live-updating marker for current position.
+
+![The app showing the ISS orbit, configuration sidebar and live info box](media/app_screenshot.png)
+
+### Same orbit, two reference frames
+
+![BeiDou-3 IGSO-1 over 24 hours: a figure-8 in ECEF, a closed inclined orbit in ECI](media/ecef_vs_eci.png)
+
+An inclined geosynchronous satellite (BeiDou-3 IGSO-1) traces a figure-8 in the Earth-fixed frame, but a near-circular inclined orbit in the inertial frame.
+
+*The first and last images are styled renders made with the app's own Earth mesh and propagation code.*
 
 ## Requirements
 
@@ -67,6 +81,9 @@ Downloaded/cached files are stored under:
 
 - `data/`  
   Used to store satellite data and earth texture
+
+- `media/`  
+  Images used in this README
 
 ## Notes
 
