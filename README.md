@@ -32,7 +32,7 @@ An inclined geosynchronous satellite (BeiDou-3 IGSO-1) traces a figure-8 in the 
 
 ## Requirements
 
-- Python **3.10+**
+- Python **3.14+**
 - Dependencies: NumPy, Plotly, Skyfield, Streamlit, Pillow (for Earth texture loading)
 
 ## Installation
