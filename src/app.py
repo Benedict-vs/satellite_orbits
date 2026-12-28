@@ -131,8 +131,14 @@ if run_get_sat:
         with st.spinner(
                 "Downloading satellites...",
         ):
-            sats = get_satellites(group=group, query=query, local_only=local_only)
-            sat_names = sorted(sats.keys())
+            st.session_state["sats"] = get_satellites(
+                group=group, query=query, local_only=local_only)
+
+# A button is only True for the rerun its own click triggers, so the loaded
+# satellites have to persist in the session state
+if "sats" in st.session_state:
+    sats = st.session_state["sats"]
+    sat_names = sorted(sats.keys())
 
     selected_name = st.sidebar.selectbox(
         label="Select a satellite",
@@ -237,6 +243,7 @@ def live_plot():
 run = st.button(
     label="Start live simulation",
     type="primary",
+    disabled="sats" not in st.session_state,
 )
 if run:
     with st.spinner(
